@@ -525,6 +525,8 @@
         } else if (p) { words(p, pend); pend = null; }
       }
       if (pend !== null) out += seg(pend, "\u00a0\u00a0", po);
+      // pedaços da mesma palavra (acorde no meio) ficam juntos: a palavra nunca quebra entre linhas
+      out = out.replace(/(<span class="sg"[^>]*><b class="ch">[^<]*<\/b><span class="sy">[^<]*[^\s<;]<\/span><\/span>)+<span class="sg"[^>]*><b class="ch">[^<]*<\/b><span class="sy">[^<]*<\/span><\/span>/g, function (m) { return '<span class="wj">' + m + "</span>"; });
       if (editing && t === "c:") out += seg(null, "\u00a0+\u00a0", po);
       stanza.push('<div class="cl has">' + out + "</div>");
     });

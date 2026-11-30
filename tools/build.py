@@ -304,10 +304,12 @@ def _add_new(path, src, colfn):
     for x in json.load(open(path)):
         if x.get("nc", 0) < 3: continue
         col, num = colfn(x)
-        NEWSRC.append({"src": src, "col": col, "num": num, "title": x["title"], "k": x.get("key", ""), "l": x["lines"], "page": x.get("page"), "pdf": path.replace(".json", ".pdf")})
+        NEWSRC.append({"src": src, "col": col, "num": num, "title": x["title"], "k": x.get("key", ""), "l": x["lines"], "page": x.get("page"), "pdf": path.replace(".json", ".pdf"),
+                       "target": x.get("target"), "newt": x.get("new_title"), "author": x.get("comp") or x.get("artist") or ""})
 _add_new(os.path.join(TOOLS, "coletaneas", "cifras2025.json"), "Coletânea Cifras 2025", lambda x: (None, None))
 _add_new(os.path.join(TOOLS, "coletaneas", "cias2024.json"), "Coletânea CIAs 2024",
          lambda x: ("Coletânea CIAs", "CIA " + x["num"].zfill(3)) if x["page"] < 192 else ("Avulsos CIAs", None))
+_add_new(os.path.join(TOOLS, "coletaneas", "cifraclub.json"), "Cifra Club", lambda x: ("Cifra Club", None))
 _add_new(os.path.join(TOOLS, "coletaneas", "nivel2.json"), "Coletânea Cifrada Nível II",
          lambda x: ("Coletânea", x["num"].zfill(3)) if x["page"] < 345 else ("Coletânea CIAs", "CIA " + x["num"].zfill(3)))
 def _numkey(n):
@@ -324,8 +326,21 @@ NEW_MATCH, NEW_NEW = 0, 0
 RETITLE = {"SALMO 91": "Salmo 91 (Seguro estou nos braços de Deus)"}
 NOMATCH = {("Coletânea Cifras 2025", "SALMO 91"), ("Coletânea Cifras 2025", "GRAÇAS TE DOU, Ó SENHOR"),
            ("Coletânea Cifrada Nível II", "LOUVAI AO SENHOR TODAS AS NAÇÕES")}
+_KEEP = {"deus", "senhor", "jesus", "cristo", "israel", "jeová", "jerusalém", "rei", "adonai", "baruch", "haba", "b'shem", "cordeiro", "provisão"}
+def _sc(t):
+    ws = t.split(" ")
+    out = " ".join(w if i == 0 or w.lower().strip("()!,.") in _KEEP else w.lower() for i, w in enumerate(ws))
+    return re.sub(r"([!?(]\s*)([a-zà-ÿ])", lambda m: m.group(1) + m.group(2).upper(), out)
 for x in NEWSRC:
     target = None
+    if x.get("target"):            # ligação conferida à mão (título + coleção)
+        target = next((s_ for s_ in data if s_["t"] == x["target"][0] and s_["c"] == x["target"][1]), None)
+        if target is None: print("  alvo não encontrado:", x["target"])
+        else:
+            target.setdefault("_news", []).append(x); NEW_MATCH += 1; continue
+    if x.get("newt"):              # música nova conferida (título parecido com outra, letra diferente)
+        s_ = {"n": "", "m": [], "t": _sc(x["newt"]), "c": x["col"], "g": "", "a": [x["author"]] if x["author"] else [], "k": "cifra", "d": [], "x": "", "_news": [x]}
+        data.append(s_); _by_title[tkey(s_["t"])].append(s_); NEW_NEW += 1; continue
     if x["num"]:
         cands = [s_ for s_ in _by_num.get(_numkey(x["num"]), []) if s_["c"] == x["col"] or x["col"] == "Coletânea"]
         # confere o título (a numeração pode mudar entre edições)
@@ -370,7 +385,7 @@ for s_ in data:
     k0 = tkey(s_["t"])
     best, br = None, 0
     for x in NEWSRC:
-        if (x["src"], x["title"]) in NOMATCH: continue
+        if (x["src"], x["title"]) in NOMATCH or x["src"] == "Cifra Club": continue
         kx = tkey(sentence(x["title"]))
         r = _dl.SequenceMatcher(None, kx, k0).ratio()
         if len(k0.split()) >= 3 and (kx.startswith(k0 + " ") or k0.startswith(kx + " ")) and len(kx.split()) >= 3: r = max(r, 0.93)
@@ -398,8 +413,8 @@ if os.path.exists("cifras.json"):
             if key in allc:
                 doc[1] = doc[1].replace("Cifra", "Cifra (PDF)", 1).replace("Harmonia", "Harmonia (PDF)", 1)
         # cifras das coletâneas (todas viram versões do louvor; a primeira é a principal se não houver outra)
-        _PRI = {"Coletânea Cifras 2025": 0, "Coletânea CIAs 2024": 1, "Coletânea Cifrada Nível II": 2}
-        _SHORT = {"Coletânea Cifras 2025": "Cifras 2025", "Coletânea CIAs 2024": "CIAs 2024", "Coletânea Cifrada Nível II": "Nível II"}
+        _PRI = {"Coletânea Cifras 2025": 0, "Coletânea CIAs 2024": 1, "Coletânea Cifrada Nível II": 2, "Cifra Club": 3}
+        _SHORT = {"Coletânea Cifras 2025": "Cifras 2025", "Coletânea CIAs 2024": "CIAs 2024", "Coletânea Cifrada Nível II": "Nível II", "Cifra Club": "Cifra Club"}
         _pos = 1 if got else 0
         for x in sorted(s_.get("_news", []), key=lambda y: _PRI.get(y["src"], 9)):
             kk = "N:" + str(int(hashlib.md5((x["src"] + x["title"] + str(x["num"])).encode()).hexdigest(), 16) % 10**10)

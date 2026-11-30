@@ -619,3 +619,5 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .intro-wipe { transform: none; } .intro-dot, .intro-t { opacity: 1; }
 }
+
+.wj { display: inline-flex; white-space: nowrap; vertical-align: top; }
