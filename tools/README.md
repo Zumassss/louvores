@@ -44,3 +44,7 @@ Louvores cuja partitura não tem acordes ganham uma "Cifra (sem acordes)" com a 
 7. `propagate.py`: leituras incertas recebem a leitura de acordes de desenho idêntico já confirmados.
 8. `acordes_conferidos_nivel2.json`: 1.142 acordes incertos conferidos à mão na imagem (id do recorte -> acorde; vários acordes separados por espaço).
 9. `lyric_align.py`: corrige a letra com a letra oficial (slides), remove cabeçalhos/créditos que vazaram, põe cada acorde no começo da sílaba.
+
+## Regra para cifras enviadas (Cifra Club etc.)
+Mesmo título ou título parecido **só** conta como o mesmo louvor se mais de 60% da letra for igual
+(comparação palavra a palavra, na ordem, contra a letra oficial ou a cifra já existente). Senão entra como louvor novo.
