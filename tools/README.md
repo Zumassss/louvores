@@ -48,3 +48,7 @@ Louvores cuja partitura não tem acordes ganham uma "Cifra (sem acordes)" com a 
 ## Regra para cifras enviadas (Cifra Club etc.)
 Mesmo título ou título parecido **só** conta como o mesmo louvor se mais de 60% da letra for igual
 (comparação palavra a palavra, na ordem, contra a letra oficial ou a cifra já existente). Senão entra como louvor novo.
+
+## Cifras do bananacifras.com (PDF impresso do navegador)
+`python3 -I bc_pdf.py pasta_pdfs saida.json` (acordes em azul) e depois `python3 add_cifras.py coletaneas/bananacifras.json`,
+que acrescenta direto em docs/ sem refazer o build. Se rodar o build.py inteiro de novo, rode o add_cifras.py em seguida.
